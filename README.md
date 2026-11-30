@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./build/logo.png" width="180" alt="三角洲战术地图 Logo" />
+  <img src="./apps/2d/build/logo.png" width="180" alt="三角洲战术地图 Logo" />
   <h1>三角洲战术地图</h1>
   <p>面向《三角洲行动》全面战场的地图标注、兵棋推演与战术方案编辑工具。</p>
   <p>
@@ -17,19 +17,24 @@
 本仓库（[aeuicey/DeltaForce-TacticalPanel](https://github.com/aeuicey/DeltaForce-TacticalPanel)）是上游主仓库 [Deng0430/delta-force](https://github.com/Deng0430/delta-force) 的**开发分支（fork）**，双方保持双向同步：
 
 - **本分支 → 上游**：新功能与修复先在本分支开发验证，再通过 Pull Request 回馈上游。已被上游采纳的改进包括：Android 导出修复（PR #1）、绘图组件锁定（PR #3，上游在其基础上重构进了正式版）、套索锁定保护（PR #4）、兵棋路线鼠标跟随预览（PR #5）、阶段切换小队名单同步修复（PR #6，上游在其上进一步完善了阶段名单不变量）、地图罗盘整圈回绕修复（PR #8）、罗盘步进精度修复（PR #9）。
-- **上游 → 本分支**：上游正式版的内容会定期合并回本分支（当前已合并至正式版 v0.2.0）。最近核对 2026-11-27：上游仍止于 v0.2.0（米制测距、步兵部署候选区、PNG 画面导出、六图地表高度模型及多图数据修订），无新增提交，本分支已合并其全部内容。
+- **上游 → 本分支**：上游内容会定期合并回本分支（当前已合并至预发布版 `v0.2.1-beta.2`，上游稳定线仍为 `v0.2.0`）。最近核对 2026-11-30：上游 `main` 止于 `v0.2.1-beta.2`，其全部内容（工作区 monorepo 化、应用内下载更新、应用内嵌地图编辑器、兵棋拖拽修复、Tauri 桌面端）均已合并。
 
 ### 版本号关系
 
 | 版本线 | 含义 | 当前版本 |
 | --- | --- | --- |
-| **上游正式版** | 上游仓库发布的稳定版本，功能经过验证 | `v0.2.0`（此前预发布线止于 `v0.1.6-beta.2`） |
-| **本分支测试版** | 本仓库的开发测试版本号，含义为「**已合并上游 v0.2.0 全部内容** + 本分支独占功能（网页分享模式、Android 局域网协作、开屏视频等），尚未回馈上游的部分」 | `0.0.2-indoor` |
+| **上游正式版** | 上游仓库发布的稳定版本，功能经过验证 | `v0.2.0`（预发布线已到 `v0.2.1-beta.2`） |
+| **本分支测试版** | 本仓库的开发测试版本号，含义为「**已合并上游 v0.2.1-beta.2 全部内容** + 本分支独占功能（网页分享模式、Android 局域网协作、开屏视频等），尚未回馈上游的部分」 | `0.0.2-indoor` |
 
-即：**`0.0.2-indoor` = 上游 `v0.2.0` + fork 独占功能**。本分支版本号独立于上游编号演进，不表示落后于上游；每次合并上游正式版后会在此注明对应关系。本分支的构建产物（Pages Demo、Windows 安装包、Android APK、Docker 镜像）均为测试版通道，稳定正式版请以上游仓库为准。
+即：**`0.0.2-indoor` = 上游 `v0.2.1-beta.2` + fork 独占功能**。本分支版本号独立于上游编号演进，不表示落后于上游；每次合并上游正式版后会在此注明对应关系。本分支的构建产物（Pages Demo、Windows 安装包、Android APK、Docker 镜像）均为测试版通道，稳定正式版请以上游仓库为准。
 
 **合并后的功能改进一览**：
 
+- **工作区改为 monorepo**（v0.2.1-beta.1）：`apps/2d`（本分支发布的战术面板）、`apps/3d`（上游三维实验版）、`packages/*`（共享核心与 UI）、`tests/`、`tools/`。根目录只保留工作区脚本，所有命令改为 `npm run <任务>:2d` 形式，详见[常用命令](#常用命令)。
+- **应用内下载更新**（v0.2.1-beta.2）：Windows 与 Android 启动后自动检查新版本，可在应用内直接下载并安装，带 SHA-256 完整性校验、进度显示与「跳过此版本」。**本分支已把更新源改指本仓库**，不会误装上游包，详见[应用内更新](#应用内更新)。
+- **Windows 桌面端改用 Tauri + WebView2**（v0.2.1-beta.1）：取代 Electron，安装包体积大幅缩小，产物名改为 `*-webview2-setup.exe`。
+- **地图编辑器改为应用内嵌**（v0.2.1-beta.1）：不再弹出独立窗口，编辑完成后回到原视角，彻底消除该入口的子路径问题。
+- 兵棋拖拽与战术编辑修复（v0.2.1-beta.1）：拖拽跟手、撤销/重做与回合切换的一致性修复。
 - v0.2.0 新增米制测距工具（水平距离、空间距离与高差，配合六张地图的静态地表高度模型）、据点/基地步兵部署候选区参考、当前画面 PNG 导出（Android 走系统分享），并修订多张地图的 PC 攻防与胜者为王数据、载具部署次数/生成位置与空中补给站表现。
 - 兵棋推演升级为分层指挥体系（阵地支援、干员技能、枪线、路线曲线），战术部署按阶段/回合独立存储并可复制。
 - 新增“天际港”地图（v0.1.6-beta.2）：固化 PC／手游攻防三阶段数据并补入“火神炮”地图道具；胜者为王暂以对应端攻防数据的独立深复制作为底稿。
@@ -44,27 +49,52 @@
 
 稳定版本请以上游仓库为准；需要最新协作/分享功能请使用本分支的构建产物。
 
-### 合并记录（v0.1.6-beta.2 → v0.2.0，2026-11-15 同步）
+### 合并记录（v0.2.0 → v0.2.1-beta.2，2026-11-30 同步）
 
-- **文本冲突共 5 个文件，均已手工消解**：`package.json` 与 `package-lock.json`（保留本分支版本号 `0.0.2-indoor` 与 `share:server` 脚本，同时接纳上游新增依赖 `html-to-image`、`build:win` 的 `--mode release` 参数及锁文件更新）、`android/app/build.gradle`（保留本分支版本名，`versionCode` 由 `18` 提升至 `19`，高于上游 v0.2.0 的 `18`，保持从上游正式版 APK 可直接覆盖安装；上游新增的归档资源 `ignoreAssetsPattern` 排除规则自动合并）、`README.md`（两处发布产物文件名保留本分支实际构建的 `0.0.2-indoor` 命名；上游 v0.2.0 更新说明章节自动并入）、`src/App.tsx`（import 冲突，见下条）。
-- **App.tsx import 冲突**：上游新增 `mapConfigForStage`（分阶段底图）导入，本分支的 storage 导入含独占的 `normalizePersistedState`（远端快照校验，局域网/分享协作使用），两者均被合并后代码实际引用，已同时保留。
-- **测试沙箱兼容**：上游新增的 `test-map-props-startup.cjs` 以 vm 沙箱抽取执行 `handleLayerChange`，而本分支在该处理器内加了 `demoReadOnlyRef` 只读守卫（真实运行时由组件注入，沙箱中不存在）。仅给测试沙箱补入 `demoReadOnlyRef: { current: false }`（等价普通用户场景），产品代码的访客只读保护不改动。
-- **已核对无需改动的交界点**：新增测距工具为临时图层（不写地图状态、不持久化），步兵出生区面板仅查看官方配置（本地 selection 状态），访客可达也不产生数据修改；所有正式编辑仍经 `updateMap` 总闸与 `demoReadOnlyRef` 拦截；`MapView` 手势锁仍包含上游的 `shiftKeyRotate`；`platform/index.ts` 合并了上游图片导出所需的 `downloadBlob` 与本分支 Android 分享导出；`vite.config.ts` 的 Pages `VITE_BASE`、分享代理与上游 release 模式 demo 入口裁剪共存；本分支开屏视频/协作/分享相关 CSS（13 处）与上游 v0.2.0 新样式（58 处）均在。
-- **回归验证**：`npx tsc --noEmit` 与 `npm run build` 通过；36 个测试脚本全部通过（含上游 v0.2.0 新增的测距标定、地表高度、滑索、步兵出生区、PC 数据等 30 余个脚本，以及本分支分享中继回归测试）。
+本次上游改动最大：**13826 个文件变动**，仓库整体重构为 monorepo，桌面端换用 Tauri，Pages 子路径机制重写。本分支的合并原则不变——接纳上游全部改进，同时保住本分支独占功能与访客只读保护。
 
-### 合并记录（v0.1.6-beta.1 → v0.1.6-beta.2，2026-11-12 同步）
+**文本冲突共 8 处，均已手工消解**：
 
-- **文本冲突共 5 个文件，均已手工消解**：`package.json` 与 `package-lock.json`（保留本分支版本号 `0.0.2-indoor`）、`android/app/build.gradle`（保留本分支版本名，`versionCode` 由 `17` 提升至 `18`，高于上游 beta.2 的 `17`，保持从上游正式版 APK 可直接覆盖安装）、`README.md`（胜者为王数据说明与适配进度表同时保留本分支的摩格旧城区行与上游新增的天际港行；发布产物文件名保留本分支实际构建的 `0.0.2-indoor` 命名）、`src/components/LeftPanel.tsx`（结构冲突，见下条）。
-- **LeftPanel 结构冲突**：本分支的「演示模式访客隐藏兵棋推演分组」（`hideWargame` 条件包裹）与上游的「`panel-body` 容器替换为 `PanelScrollBody` 浮动滚动条」在同一收尾处相交，已合并为条件包裹置于浮动滚动容器内部，两者功能均保留。
-- **已核对无需改动的交界点**：`PanelScrollBody` 视口仍输出 `panel-body` 类名，本分支移动端触摸滚动修复（`touch-action: pan-y` 等）继续生效，上游仅隐藏原生滚动条、滚动事件仍为原生行为；浮动滚动条滑块为 `div`，不受演示模式只读 CSS（仅锁 input/select/button）影响，访客仍可滚动查看；`.gitignore` 双方新增条目（上游 `*.apk`/`*.aab`/签名材料/`.venv`，本分支 `/release-build*`、`/electron-dist*`）自动合并共存。
-- **回归验证**：`npx tsc --noEmit` 与 `npm run build` 通过；6 个测试脚本共 66 项断言全部通过，含上游新增的天际港官方数据（10 项）与浮动滚动条（12 项）测试、本分支的分享中继回归测试（2 项），以及键盘平移、路线快捷入口、兵棋换队级联三项既有回归。
+| 文件 | 冲突与处理 |
+| --- | --- |
+| `.gitignore` | 采纳上游 monorepo 递归规则（`**/node_modules/`、`**/dist-pages/`、`**/target/` 等），追加本分支的 `/release-build*/`、`/electron-dist*/`、`/JDK*/` 等忽略项 |
+| `package.json`（根） | 采纳上游工作区结构与 `engines.node >= 24`，保留本分支版本号 `0.0.2-indoor`、中文描述与独占脚本 `share:server` |
+| `apps/2d/android/app/build.gradle` | 保留本分支版本名，`versionCode` 由 `19` 提升至 **`21`**（上游本次为 `20`），保证从上游 APK 可直接覆盖安装 |
+| `apps/2d/src/App.tsx` | 9 处冲突：导入取并集；删除已被上游移入 `packages/core` 的 `syncRouteTargetPosition` 本地副本；接纳上游的应用内嵌编辑器与 `commitTacticalEdit` 编辑管线；`LeftPanel` 补回本分支 `hideWargame`；`Toolbar` 补传 `platformKind` |
+| `packages/ui/src/Toolbar.tsx` | 上游把工具栏抽到共享包，本分支的分享按钮与高阶菜单（地图协作／开屏视频／快捷键说明）一并迁入；删除本分支重复的收起按钮（上游已移到外层） |
+| `packages/ui/src/LeftPanel.tsx` | 上游改为通用外壳（兵棋内容由宿主 `children` 传入、地图图层由 `layerExtensions` 传入），采纳其结构并补回本分支的 `hideWargame` 门控 |
+| `apps/2d/src/utils/storage.ts` | 上游把存储逻辑搬进 `packages/core/src/tactical-storage.ts`；本分支独占的 `normalizePersistedState`（局域网远端快照校验）已在 core 中重建并转出 |
+| `apps/2d/vite.config.ts` | 采纳上游 `pages` 模式与 `DELTAFORCE_PAGES_BASE`，补回本分支的 `/api/share` 开发代理与 `@capacitor/core` 预构建项 |
 
-### 合并记录（v0.1.4 → v0.1.6-beta.1，2026-10-13 同步）
+**功能冲突（自动合并不会报错，但会破坏本分支能力）**：
 
-- **文本冲突共 5 个文件，均已手工消解**：`.gitignore`（接纳上游对临时构建目录的忽略规则，保留本分支更宽的 `/release-build*`、`/electron-dist*`）、`README.md`（保留本分支版本号与 Docker 章节，同时接纳上游 0.1.5／0.1.6-beta.1 更新说明与快捷键表）、`package.json` 与 `package-lock.json`（保留本分支版本号 `0.0.2-indoor`）、`android/app/build.gradle`（保留本分支版本名 `0.0.2-indoor`，`versionCode` 由 `2` 提升至 `17`，避免低于上游 `versionCode 16` 后无法覆盖安装）。
-- **功能冲突（Shift＋滚轮旋转 vs 视角锁定）**：上游补全的 `Shift`＋滚轮旋转由 `leaflet-rotate` 的 `shiftKeyRotate` 处理器实现，既不检查本分支的地图手势锁，其滚轮监听还会在非 Shift 滚动时重新启用 `scrollWheelZoom`。现已在「视角跟随锁定」与「文字编辑冻结」两处一并禁用它，锁定不再被滚轮穿透。
-- **已核对无需改动的交界点**：上游新增的 WASD 平移自身检查 `map.dragging` 与 `map.keyboard` 状态，视角锁定时自动失效；上游新增的换队、路线快捷入口等全部经 `updateMap` 总闸提交，演示／分享访客的只读保护继续生效；换队级联与绑定路线删除均并入本分支的单条撤销历史。
-- **回归验证**：`npx tsc --noEmit` 与 `npm run build` 通过；上游新增的 3 个测试脚本（键盘平移、路线快捷入口、兵棋换队级联）共 42 项断言全部通过。
+1. **上游新编辑管线绕过访客只读总闸**。上游把绘制/拖动/旋转/删除统一收进 `packages/ui/src/useTacticalEditing.ts`，该 hook 直接写地图状态，**不经过本分支的 `updateMap` 只读闸门**——演示／分享访客将能修改地图。已给 hook 增加可选的宿主闸门参数 `canEdit`，由 `App.tsx` 传入 `() => !demoReadOnlyRef.current`，在唯一写入口 `updateScopedState` 处拦截，覆盖绘制、移动、撤销/重做与丢弃回合全部路径。
+2. **应用内更新指向上游仓库**。上游 `apps/2d/src/utils/appUpdates.ts` 硬编码上游仓库与上游 Pages 清单，本分支用户会被提示安装上游包，覆盖后丢失全部独占功能。已改指本仓库，并新增 `scripts/prepare-update-manifest.cjs` 由 CI 从真实产物生成 `updates.json`（含 size 与 SHA-256），发布策略改为**一个版本一个 Release**（`v0.0.2-indoor`），避免同版本反复提示更新。
+3. **共享 UI 不得依赖应用层平台适配器**。`packages/ui` 无法 import `apps/2d/src/platform`，故 `Toolbar` 新增 `platformKind` 属性由宿主注入，替代原先直接读 `platform.kind`。
+4. **Pages 子路径机制换代**。上游已在浏览器边界统一用 `publicPath()` 处理绝对路径，本分支此前的构建后字符串替换脚本（`scripts/fix-pages-paths.cjs`）**已退役删除**，改由上游机制承担，并把本分支独占的 `favicon.png`、`video/intro.mp4` 登记进 Pages 资产白名单（`pages` 模式不整体复制 `public/`，漏登记会静默 404）。
+5. **Android 覆盖安装**。同 `applicationId` 下本分支 `versionCode 19` 低于上游 `20` 会触发 `INSTALL_FAILED_VERSION_DOWNGRADE`，已提升至 `21`。
+
+**已核对无需改动的交界点**：
+
+- 上游 `Shift`＋滚轮旋转仍由 `leaflet-rotate` 的 `shiftKeyRotate` 实现，本分支在「视角跟随锁定」与「文字编辑冻结」两处的禁用逻辑随 `MapView.tsx` 完整保留。
+- WASD 平移自检 `map.dragging` / `map.keyboard`，视角锁定时自动失效。
+- 本分支移动端触摸滚动修复（`touch-action: pan-y` 等）上游已收进 `packages/ui/styles/mobile.css`，无需重复迁移。
+- 本分支独占样式（分享／局域网／开屏视频／快捷键说明／演示只读等 93 条规则 + 4 处覆盖）抽为独立文件 `apps/2d/src/styles/fork-features.css`，在共享样式之后导入——**不改动 `packages/ui/styles/*`，后续合并上游零冲突**。
+- `apps/3d` 保持上游原样（本分支只发布 2D）；共享 hook 的新参数为可选，3D 的既有调用不受影响。
+- 桌面端资产脚本保留 `dist` 全部内容，本分支的图标与开屏视频自动包含。
+
+**回归验证**：`tsc --noEmit`、`npm run build:2d`、`npm run build:pages` 均通过；`npm run test:shared` **65 项全绿**，`npm run test:2d` **371 项测试 / 365 通过 / 0 失败**（6 项跳过为上游设计的「缺本地取证文件时跳过」）；Pages 产物核验 6699 个运行时资产齐全、全部资源带正确子路径前缀。新增 `tests/fork-merge-invariants.test.mjs`（7 项）与 `tests/update-manifest.test.mjs`（7 项），把上述功能冲突固化为回归断言，防止下次合并再次静默丢失。
+
+<details>
+<summary>更早的合并记录（点击展开）</summary>
+
+- **v0.1.6-beta.2 → v0.2.0（2026-11-15）**：5 处文本冲突；上游米制测距、步兵部署候选区、PNG 导出、六图地表高度模型并入；`versionCode` 18 → 19；36 个测试脚本通过。
+- **v0.1.6-beta.1 → v0.1.6-beta.2（2026-11-12）**：5 处文本冲突；本分支「演示访客隐藏兵棋分组」与上游浮动滚动条容器合并共存；新增天际港地图；`versionCode` 17 → 18；66 项断言通过。
+- **v0.1.4 → v0.1.6-beta.1（2026-10-13）**：5 处文本冲突；修复上游 `shiftKeyRotate` 穿透本分支视角锁的功能冲突；并入 WASD 平移、路线快捷入口、兵棋换队级联；`versionCode` 2 → 17；42 项断言通过。
+
+以上记录中的文件路径为当时的单应用布局（`src/…`、`android/…`），自 v0.2.1-beta.1 起已迁入 `apps/2d/`。
+
+</details>
 
 ## 项目简介
 
@@ -93,11 +123,26 @@
 - 提供模式配置器，可编辑阶段、区域、据点、复活点、地图道具和载具规则。
 - 内置 11 张地图的胜者为王基础数据（摩格旧城区暂无胜者为王数据）；天际港暂以对应端攻防数据的独立深复制作为底稿，待进一步适配。
 - 正式版和编辑器支持复制、粘贴、撤回、恢复、多选和快捷删除。
+- 支持应用内检查与下载更新（含 SHA-256 校验、下载进度、跳过此版本），更新源指向本仓库。
 - 本分支新增：网页分享模式（实时协作）、Android 局域网协作与开屏视频、绘图组件锁定。
+
+## 0.2.1-beta.2 更新内容
+
+- **应用内下载更新**：Windows 和 Android 可从启动弹窗直接下载新版本，显示下载进度，支持取消和重试。校验通过后可打开系统安装器，须由用户确认安装；Android 首次安装可能需要授权。没有校验信息时仍可通过浏览器下载。
+
+## 0.2.1-beta.1 更新内容
+
+上游在 [GitHub Releases](https://github.com/Deng0430/delta-force-tactical-map/releases/tag/v0.2.1-beta.1) 发布 Windows x64 WebView2 安装包和 Android 测试 APK，自本版起不再提供 Electron 安装包。**本分支用户请从[本仓库 Releases](https://github.com/aeuicey/DeltaForce-TacticalPanel/releases) 下载**，上游安装包不含分支独占功能，详见[应用内更新](#应用内更新)。
+
+- **兵棋拖拽**：修复旋转地图后切换工具，再拖动队标、干员、载具或建筑兵棋时可能跳出视野的问题。未旋转时，界面重绘也不再把兵棋拉回原位；套索移动会跳过没有有效坐标的兵棋。
+- **地图编辑器**：可在战术板当前页面进入和返回，保留原战术部署。统一底图缩放、平移和瓦片加载，完善载具刷新规则编辑，并支持按不同方式添加倾斜滑索和垂直滑索。
+- **地图分层**：新增和更新多处室内图层，重新提取断轨「B 桥下」，补绘沙包式掩体和其他障碍物，仍隐藏上层桥面。
+- **阵地支援**：温压弹的燃烧半径调整为 40 米，单次燃烧伤害调整为 6 点，说明与地图范围圈同步更新。
+- **检查更新**：Windows 和 Android 启动时分别检查可用版本，也可在启动弹窗手动检查。正式版可看到较新的测试版，可暂缓该版本；安装包由用户自行下载和安装。
 
 ## 0.2.0 更新内容
 
-当前版本为 `0.2.0`，提供 Windows x64 安装包与 Android APK。下载及[完整更新说明](https://github.com/Deng0430/delta-force-tactical-map/releases/tag/v0.2.0)见 GitHub Releases。
+`0.2.0` 的安装包及完整说明见 [GitHub Releases](https://github.com/Deng0430/delta-force-tactical-map/releases/tag/v0.2.0)。
 
 - 新增米制测距与六张地图的静态模型高度参考，可查看水平距离、空间距离及高差。
 - 新增据点、基地的步兵部署候选区参考，更新多张地图的 PC 攻防及胜者为王数据，保持手游数据独立。
@@ -245,7 +290,7 @@
 - 移动端访客自动切换触控操作逻辑并提示，竖屏访问给出横屏建议。
 - 新增开屏视频（Android 独占，支持自定义 mp4 与可跳过设置，默认视频内置）。
 - 新增高阶菜单（地图协作、开屏视频入口）。
-- 应用版本号修正为 0.0.2-indoor（安装信息可见，可覆盖升级）；`versionCode` 提升至 19，高于上游 `v0.2.0` 的 `versionCode 18`，从上游正式版可直接覆盖安装。
+- 应用版本号修正为 0.0.2-indoor（安装信息可见，可覆盖升级）；`versionCode` 提升至 **21**，高于上游 `v0.2.1-beta.2` 的 `versionCode 20`，从上游正式版可直接覆盖安装。
 <img width="100%" alt="c9e1235062635d6841ad8515d58ae741" src="https://github.com/user-attachments/assets/22b81a8c-efcb-44bd-a204-7fcd4b9309fb" />
 <img width="100%" alt="Screenshot_20260819_040516" src="https://github.com/user-attachments/assets/6682a3ad-65ba-4b04-9b0e-fbce43c25e9e" />
 
@@ -254,7 +299,7 @@
 - 新增分享模式（Web 独占）：生成随机后缀分享链接（一键复制），主机/访客昵称与人数统计、战术命名、实时同步、访客只读、主机离线即刻过期（访客即时收到失效通知）。
 - 网页端自动识别移动端访问，自动切换触控操作逻辑并提示。
 - 分享需部署内置中继服务器（`npm run share:server` 或 Docker，见下文 Docker 部署）；GitHub Pages 上分享按钮置灰。
-- 修复 GitHub Pages 上本地底图整张空白：攀升、临界点、风暴眼、烬区、堑壕战五张地图自 v0.2.0 起改用仓库内置瓦片，其绝对路径此前未被子路径修正脚本覆盖，在 `/<仓库名>/` 部署下全部 404（腾讯 CDN 底图不受影响）。现已纳入修正范围，详见[子路径资源修正](#子路径资源修正pages-部署)。
+- 修复 GitHub Pages 上本地底图整张空白：攀升、临界点、风暴眼、烬区、堑壕战五张地图自 v0.2.0 起改用仓库内置瓦片，其绝对路径在 `/<仓库名>/` 部署下全部 404（腾讯 CDN 底图不受影响）。自 v0.2.1-beta.1 起由上游统一的 `publicPath()` 机制根治，详见[Pages 子路径与运行时资产](#pages-子路径与运行时资产)。
 <img width="1151" height="806" alt="image" src="https://github.com/user-attachments/assets/8c5108a1-e7d3-4c90-9244-3850588ccc6f" />
 
 ### 通用
@@ -288,7 +333,7 @@ Android 版本固定横屏运行，支持沉浸式全屏、挖孔屏和圆角屏
 Android 应用界面保持中文，发布 APK 统一使用英文文件名：
 
 ```text
-release/deltaforce-tactical-map-0.0.2-indoor-android-debug.apk
+apps/2d/release/deltaforce-tactical-map-0.0.2-indoor-android-debug.apk
 ```
 
 ### 游戏数据
@@ -312,32 +357,33 @@ Windows 和 Android 应用都可以自由查看 PC 游戏数据或手游数据�
 
 ## 本地运行
 
-环境要求：Node.js 20.19+ 或 22.12+，npm 10+。
+环境要求：**Node.js 24+**（工作区 `engines` 约束）、npm 10+。
+
+自 v0.2.1-beta.1 起仓库为 monorepo：根目录只放工作区脚本，依赖装在各应用目录下，命令统一为 `npm run <任务>:2d`。
 
 ```bash
-npm install
-npm run dev
+npm --prefix apps/2d install
+npm run dev:2d
 ```
 
-浏览器访问 `http://127.0.0.1:5173`。Windows 用户也可以双击 `start-server.bat`。
+浏览器访问 `http://127.0.0.1:5173`。Windows 用户也可以双击仓库根目录的 `启动2D.cmd`。
 
-Electron 开发模式：
+Windows 桌面端开发模式（**Tauri + WebView2**，v0.2.1-beta.1 起取代 Electron，需要 Rust 工具链）：
 
 ```bash
-npm run dev
-npm run electron:dev
+npm run desktop:2d
 ```
 
-构建 Windows x64 安装包：
+构建 Windows x64 安装包（NSIS，自动下载 WebView2 引导程序）：
 
 ```bash
-npm run build:win
+npm run build:win:2d
 ```
 
 Windows 发布安装包使用英文文件名：
 
 ```text
-release/deltaforce-tactical-map-0.0.2-indoor-setup.exe
+apps/2d/release/deltaforce-tactical-map-0.0.2-indoor-webview2-setup.exe
 ```
 
 ### Android 构建
@@ -347,61 +393,91 @@ Android 版本固定横屏运行，支持沉浸式全屏、挖孔屏和圆角屏
 Android 应用界面保持中文，发布 APK 使用英文文件名：
 
 ```text
-release/deltaforce-tactical-map-0.0.2-indoor-android-debug.apk
+apps/2d/release/deltaforce-tactical-map-0.0.2-indoor-android-debug.apk
 ```
 
 Android 构建需要 Java 21、Android Studio 和 Android SDK 36：
 
 ```powershell
-npm run android:sync
-cd android
+npm run android:2d
+cd apps/2d/android
 .\gradlew.bat assembleDebug
 ```
 
 使用 Android Studio 打开工程：
 
 ```bash
-npm run android:open
+npm --prefix apps/2d run android:open
 ```
 
 ## 在线 Demo 与自动发布
 
-main 分支每次有新提交，GitHub Actions 自动完成：Pages 部署、Windows 安装包、Android APK、Docker 镜像四路构建（旧构建自动清理，每个渠道只保留最新版），运行状态见页首徽章。
+main 分支每次有新提交，GitHub Actions 自动完成三路构建，运行状态见页首徽章：
+
+| 工作流 | 产物 | 说明 |
+| --- | --- | --- |
+| `pages.yml`（上游） | GitHub Pages 在线 Demo | 由 `configure-pages` 自动推导子路径，无需硬编码仓库名 |
+| `deploy.yml`（本分支） | Windows 安装包 + Android APK | 两端产物合并为**同一个 Release**：tag `v0.0.2-indoor`，附 `updates.json` 供应用内更新 |
+| `docker.yml`（本分支） | Docker 镜像 | 推送到 ghcr.io，保留 `latest`、版本号与 `sha-<commit>` 标签 |
+
+**一个版本一个 Release**：应用内更新以版本号比较为准，若每次构建都发新 tag 会导致同版本反复提示更新。因此 CI 按 `v<版本号>` 发布并覆盖同名 Release，同时用真实产物的大小与 SHA-256 刷新 `updates.json`。
 
 ### 三个版本的区别
 
 | 版本 | 获取方式 | 说明 |
 | --- | --- | --- |
-| **纯静态版**（GitHub Pages / Windows 桌面端） | 浏览器访问 <https://aeuicey.github.io/DeltaForce-TacticalPanel/>；或 Releases 下载 `desktop-v*-b*` 的 `deltaforce-tactical-map-*-setup.exe` | 同一份构建产物：打开即用、无需服务器。桌面端为 Electron 壳（内置静态服务器），支持离线使用与本地数据保存。**不含**分享模式（无中继服务器） |
+| **纯静态版**（GitHub Pages / Windows 桌面端） | 浏览器访问 <https://aeuicey.github.io/DeltaForce-TacticalPanel/>；或 Releases 下载 `v0.0.2-indoor` 的 `deltaforce-tactical-map-*-webview2-setup.exe` | 同一份构建产物：打开即用、无需服务器。桌面端为 Tauri + WebView2 壳，支持离线使用与本地数据保存。**不含**分享模式（无中继服务器） |
 | **网页版**（完整功能，需服务器） | `npm run share:server` 本地启动，或 Docker 一键部署（见下文） | 在纯静态版基础上多出**分享模式**（随机链接、访客昵称统计、实时同步、过期失效），功能最完整 |
-| **手机版**（Android APK） | Releases 下载 `android-v*-b*` 的 APK | 固定横屏触控优化，独占**局域网协作**（演示/协作双模式、含地图旋转角的同步视角）与**开屏视频** |
+| **手机版**（Android APK） | Releases 下载 `v0.0.2-indoor` 的 `*-android-debug.apk` | 固定横屏触控优化，独占**局域网协作**（演示/协作双模式、含地图旋转角的同步视角）与**开屏视频** |
 
 > 三个版本共享同一套代码与战术数据格式，战术方案可互通导出。
 
-### 子路径资源修正（Pages 部署）
+### Pages 子路径与运行时资产
 
-GitHub Pages 把站点部署在 `/<仓库名>/` 子路径下，而运行时大量资源是以**绝对路径字符串**引用的（`/icons/…`、`/nav_title.png`、`/maps/…`，共 900 余处，含 JSON 数据）。Vite 的 `base` 只重写打包资产与 HTML，不会触碰这些字符串字面量，因此 CI 在 `vite build` 之后额外执行一步：
+GitHub Pages 把站点部署在 `/<仓库名>/` 子路径下，而运行时大量资源是以**绝对路径字符串**引用的（`/icons/…`、`/nav_title.png`、`/maps/…`）。Vite 的 `base` 只重写打包资产与 HTML，不会触碰这些字符串字面量。
+
+自 v0.2.1-beta.1 起由上游机制统一承担，本分支此前在构建后做字符串替换的 `scripts/fix-pages-paths.cjs` **已退役删除**：
 
 ```bash
-node scripts/fix-pages-paths.cjs /<仓库名>
+DELTAFORCE_PAGES_BASE=/<仓库名> npm run build:pages
 ```
 
-该脚本扫描 `dist` 下的 `js`/`html`/`json`，给上述绝对路径补上 base 前缀。本地开发、Electron 与 Android 构建不执行此脚本，路径保持 `/`，不受影响。
+| 环节 | 作用 |
+| --- | --- |
+| `apps/2d/vite.config.ts` 的 `pagesOptions()` | 读取 `DELTAFORCE_PAGES_BASE`，设置 Vite `base`，并把同值编译期注入常量 `__DELTAFORCE_SITE_BASE__` |
+| `packages/ui/src/public-path.ts` 的 `publicPath(url)` | 在**浏览器边界**给绝对路径补前缀；`/` 开头以外的 URL（腾讯 CDN、`data:`、`blob:`）与已带前缀的路径原样返回，天然幂等 |
+| `apps/2d/scripts/prepare-pages-assets.cjs` | `pages` 模式关闭 `copyPublicDir`，只把真正用到的运行时资产复制进 `apps/2d/dist-pages`，缺失即报错 |
 
-**修正范围与边界**：
+不改写的路径：`/Game/…`（虚幻引擎资源路径，非 HTTP 请求）、`/api/…`（分享中继接口，由运行时服务器提供）、`public/maps/…`（仓库相对路径，仅离线测试脚本读取）。
 
-| 前缀 | 处理 | 原因 |
-| --- | --- | --- |
-| `/icons/` | 补前缀 | 干员/载具/道具图标 |
-| `/nav_title.png` | 补前缀 | 顶栏官方 Logo |
-| `/maps/` | 补前缀 | 本地 q80 瓦片底图（攀升/临界点/风暴眼/烬区/堑壕战）与地表高度索引 |
-| `/Game/…` | 不改 | 虚幻引擎资源路径，非 HTTP 请求 |
-| `/api/…` | 不改 | 分享中继接口，由运行时服务器提供 |
-| `public/maps/…` | 不改 | 仓库相对路径，仅离线测试脚本读取 |
+`/maps/` 的 JS 侧常量与 `dist-pages/maps/*-surfaces-v*/manifest.json` 内的 `tileUrl` 保持一致即可：`apps/2d/src/utils/mapSurfaceHeights.ts` 会逐字比较两者，而 `publicPath()` 只在 `fetch` 时补前缀、不改数据本身，因此不会触发「高度索引格式不匹配」。
 
-`/maps/` 必须同时覆盖 JS 侧常量与 `dist/maps/*-surfaces-v*/manifest.json` 内的 `tileUrl` 字段：`src/utils/mapSurfaceHeights.ts` 会逐字比较两者，只改一边会抛「高度索引格式不匹配」，导致整层地表高度失效。脚本对已有前缀幂等，重复执行不会叠成 `/base/base/maps/…`；任一目标零命中会打印告警，避免同类漏改再次静默上线。
+**本分支需要额外登记的资产**：`pages` 模式不整体复制 `public/`，本分支独占的 `favicon.png`（三角洲图标，上游默认是紫色闪电 SVG）与 `video/intro.mp4`（开屏视频默认素材）已加入白名单，漏登记会静默 404。
 
-回归测试：`node scripts/test-pages-paths.cjs`（10 项断言，覆盖三种引号写法、manifest 与常量同步、幂等、尾斜杠等价、非 HTTP 路径不受影响，并校验真实源码中的 `/maps/` 引用全部落在修正范围内）。
+回归测试：`node apps/2d/scripts/test-pages-assets.cjs`（校验 `publicPath` 的重基与幂等、运行时资产清单完整、缺失资产报错，并断言上述两个本分支资产在册）。
+
+### 应用内更新
+
+v0.2.1-beta.2 起支持在应用内检查并下载新版本（Windows / Android），带 SHA-256 完整性校验、下载进度与「跳过此版本」。
+
+**本分支已把更新源改指本仓库**（`apps/2d/src/utils/appUpdates.ts`）：
+
+| 项 | 值 |
+| --- | --- |
+| 仓库 | `aeuicey/DeltaForce-TacticalPanel` |
+| 更新清单 | <https://aeuicey.github.io/DeltaForce-TacticalPanel/updates.json> |
+| 兜底来源 | 本仓库 GitHub Releases API |
+
+上游原版指向 `Deng0430/delta-force-tactical-map`，若不改，本分支用户会被提示安装**上游**安装包，覆盖后丢失全部分支独占功能。
+
+清单由 CI 从真实产物生成，不手写校验值：
+
+```bash
+node scripts/prepare-update-manifest.cjs --version <版本号> \
+  --desktop <...-webview2-setup.exe> --android <...-android-debug.apk>
+```
+
+安装包文件名必须匹配客户端白名单（Windows 只认 `*-webview2-setup.exe`；Android 认 `*-android-release.apk` / `*-android-debug.apk` 等），否则客户端会拒收。
 
 ## Docker 部署
 
@@ -459,53 +535,62 @@ mindmap
   root((三角洲战术地图))
     应用入口
       Web 浏览器
-      Electron Windows 桌面端
+      Tauri Windows 桌面端
       Capacitor Android 横屏端
-    src 源码
-      components 地图与编辑器组件
-        LayerManager 绘制/套索/锁定核心
-        MapView 地图容器
-        DrawBar 工具栏
-        WargamePanel 兵棋面板
-      config 地图与游戏数据
-        maps 瓦片配置
-        pointsStages PC 端据点数据
-        mobileOfficialData 手游端数据
-      platform 平台适配层
-      utils 存储/导出/坐标工具
+    apps 应用
+      2d 战术面板 本分支发布对象
+        src/components 地图与编辑器组件
+          LayerManager 绘制/套索/锁定核心
+          MapView 地图容器
+          WargamePanel 兵棋面板
+        src/config 地图与游戏数据
+        src/platform 平台适配层
+        src/styles/fork-features.css 分支独占样式
+      3d 立体战场 上游预览版
+    packages 共享包
+      core 战术存储/历史/回合/契约
+      ui Toolbar/LeftPanel/DrawBar 与公共样式
+      game-data 游戏数据
     数据链路
       瓦片与图标 五图内置本地瓦片 其余直链腾讯 CDN
       据点/阶段数据 离线提取编译进包
       用户编辑状态 localStorage 持久化
     构建与发布
       Vite Web 构建
-      Electron Builder Windows 安装包
+      Tauri NSIS Windows 安装包
       Gradle Android APK
       Docker 自托管镜像
     CI/CD
       GitHub Actions
-        Pages 自动部署 Demo
-        APK 自动发布 Release
+        pages.yml 自动部署 Demo
+        deploy.yml APK 与 Windows 合发 Release
+        docker.yml 推送 ghcr 镜像
 ```
 
 ## 常用命令
 
+根目录为 monorepo 工作区，命令统一带 `:2d` 后缀指向战术面板应用。
+
 | 命令 | 用途 |
 | --- | --- |
-| `npm run dev` | 启动 Web 开发服务器 |
-| `npm run build` | 构建 Web 版本 |
-| `npm run preview` | 预览生产构建 |
-| `npm run share:server` | 启动分享模式中继服务器 |
-| `npm run electron:dev` | 启动 Electron 开发版 |
-| `npm run build:win` | 构建 Windows 安装包 |
-| `npm run android:sync` | 构建并同步 Android 工程 |
-| `npm run android:open` | 使用 Android Studio 打开工程 |
-| `node scripts/test-pages-paths.cjs` | 回归测试 Pages 子路径资源前缀修正 |
+| `npm --prefix apps/2d install` | 安装战术面板依赖 |
+| `npm run dev:2d` | 启动 Web 开发服务器 |
+| `npm run build:2d` | 构建 Web 版本 |
+| `npm run build:pages` | 构建 Pages 子路径版本（含运行时资产筛选） |
+| `npm run preview:pages` | 预览 Pages 构建 |
+| `npm run share:server` | 启动分享模式中继服务器（本分支独占） |
+| `npm run desktop:2d` | 启动 Tauri 桌面开发版 |
+| `npm run build:win:2d` | 构建 Windows NSIS 安装包 |
+| `npm run android:2d` | 构建并同步 Android 工程 |
+| `npm --prefix apps/2d run android:open` | 使用 Android Studio 打开工程 |
+| `npm run test:shared` | 共享包与分支不变量回归 |
+| `npm run test:2d` | 战术面板全部回归脚本 |
+| `npm run resources:check` | 校验运行时资产完整性 |
 
 ### 数据存储
 
 - Web 数据保存在浏览器本地存储中。
-- Windows 桌面版数据保存在 Electron 用户数据目录中。
+- Windows 桌面版数据保存在 Tauri / WebView2 应用数据目录中。
 - 卸载程序默认保留用户数据，重新安装后可以继续使用已有方案。
 
 ## 社区衍生版本
@@ -518,7 +603,7 @@ mindmap
 
 ## 技术栈
 
-React、TypeScript、Vite、Leaflet、Electron、Capacitor Android。
+React、TypeScript、Vite、Leaflet、Tauri（Rust + WebView2）、Capacitor Android。
 
 ## 版权与声明
 

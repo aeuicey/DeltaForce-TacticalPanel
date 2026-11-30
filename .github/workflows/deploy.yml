@@ -1,15 +1,15 @@
-name: Deploy Pages & Android Release
+name: Deploy Android & Windows Release
 
-# main 分支有新提交时：构建 Web 版部署到 GitHub Pages（Demo），并打包 Android APK 发布 Release
+# main 分支有新提交时：打包 Android APK 与 Windows 桌面端，发布到同一个版本 Release。
+# Web 版（GitHub Pages）由 pages.yml 负责，此处不再重复部署。
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write      # 创建 Release 并上传 APK
-  pages: write         # 部署 GitHub Pages
-  id-token: write      # Pages 部署身份验证
+  contents: write      # 创建 Release、回写更新清单
+  actions: write       # 回写清单后显式重跑 pages.yml
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -19,50 +19,18 @@ env:
   VERSION: 0.0.2-indoor
 
 jobs:
-  # ---- Web Demo → GitHub Pages ----
-  pages:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci --no-audit --no-fund
-
-      # Pages 部署在 /<仓库名>/ 子路径，Vite base 与运行时绝对路径都需适配
-      - name: Build (Pages base)
-        run: npm run build
-        env:
-          VITE_BASE: /${{ github.event.repository.name }}/
-
-      - name: Fix runtime absolute paths for subpath
-        run: node scripts/fix-pages-paths.cjs /${{ github.event.repository.name }}
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  # ---- Android APK → Release ----
+  # ---- Android APK ----
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      # 上游自 v0.2.1 起把仓库改为 monorepo：2D 应用在 apps/2d，依赖与锁文件也在该目录
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
+          cache-dependency-path: apps/2d/package-lock.json
 
       - uses: actions/setup-java@v5
         with:
@@ -76,41 +44,30 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - run: npm ci --no-audit --no-fund
+      - run: npm --prefix apps/2d ci --no-audit --no-fund
 
       # 生成 Web 资源并同步进 Android 工程（插件注册已在仓库内，sync 幂等）
-      - run: npm run build && npx cap sync android
+      - run: npm run android:2d
 
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK
-        working-directory: android
+        working-directory: apps/2d/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --console=plain
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk deltaforce-tactical-map-${{ env.VERSION }}-android-debug.apk
+        run: cp apps/2d/android/app/build/outputs/apk/debug/app-debug.apk deltaforce-tactical-map-${{ env.VERSION }}-android-debug.apk
 
-      - name: Create Release with APK
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: android-v${{ env.VERSION }}-b${{ github.run_number }}
-          name: Android v${{ env.VERSION }} (build ${{ github.run_number }})
-          body: |
-            由 GitHub Actions 自动构建（commit ${{ github.sha }}）。
-            Debug 包，仅供测试安装。
-          files: deltaforce-tactical-map-${{ env.VERSION }}-android-debug.apk
+          name: installer-android
+          path: deltaforce-tactical-map-${{ env.VERSION }}-android-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
-      # 同一版本号只保留最新 build，旧的 release 与标签自动删除
-      - name: Cleanup old releases
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          KEEP_PREFIX: android-v${{ env.VERSION }}-b
-        run: node scripts/cleanup-releases.cjs
-
-  # ---- Windows 桌面端（Electron，与 GitHub Pages 同款纯静态构建，不含服务器功能）→ Release ----
+  # ---- Windows 桌面端（Tauri + WebView2，纯静态构建，不含服务器功能）----
   desktop:
     runs-on: windows-latest
     steps:
@@ -118,32 +75,93 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
+          cache-dependency-path: apps/2d/package-lock.json
 
-      - run: npm ci --no-audit --no-fund
+      # 上游自 v0.2.1 起用 Tauri 取代 Electron，打包需要 Rust 工具链
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
 
-      # 与 Pages 同一份 dist（默认 base '/'，Electron 内置静态服务器托管，无需子路径适配）
-      - run: npm run build
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/2d/src-tauri
 
+      - run: npm --prefix apps/2d ci --no-audit --no-fund
+
+      # tauri.conf.json 的 beforeBuildCommand 会先跑 build:desktop-web（base '/'，无需子路径适配），
+      # 结束后 desktop.cjs 把 NSIS 安装包复制为 apps/2d/release/deltaforce-tactical-map-<版本>-webview2-setup.exe
       - name: Build Windows installer
-        # --publish never：发布由后续 softprops/action-gh-release 步骤负责
-        run: npx electron-builder --win --publish never
+        run: npm run build:win:2d
 
-      - name: Create Release with installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-desktop
+          path: apps/2d/release/deltaforce-tactical-map-${{ env.VERSION }}-webview2-setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---- 发布：一个版本一个 Release，两个平台同挂一处 ----
+  # 上游的「应用内更新」把已安装版本与 Release tag 直接比较，客户端版本号不含 build 号，
+  # 所以 tag 必须就是 v<版本>；每次构建另起 tag 会让客户端永远认为有新版可升。
+  release:
+    needs: [apk, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-android
+          path: dist-release
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-desktop
+          path: dist-release
+
+      # size / sha256 必须取自真实产物：客户端下载后要做完整性校验，
+      # 同版本重新构建二进制会变，手写值会让下载被拒。
+      - name: Generate update manifest
+        run: |
+          node scripts/prepare-update-manifest.cjs \
+            --version "${{ env.VERSION }}" \
+            --desktop "dist-release/deltaforce-tactical-map-${{ env.VERSION }}-webview2-setup.exe" \
+            --android "dist-release/deltaforce-tactical-map-${{ env.VERSION }}-android-debug.apk"
+
+      - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: desktop-v${{ env.VERSION }}-b${{ github.run_number }}
-          name: Windows 桌面端 v${{ env.VERSION }} (build ${{ github.run_number }})
+          tag_name: v${{ env.VERSION }}
+          name: v${{ env.VERSION }}
           body: |
             由 GitHub Actions 自动构建（commit ${{ github.sha }}）。
-            NSIS 安装包，x64。纯静态版，与 GitHub Pages 同款（不含分享模式中联）。
-          files: release/deltaforce-tactical-map-${{ env.VERSION }}-setup.exe
+            - Windows：Tauri + WebView2 NSIS 安装包，x64。纯静态版，与 GitHub Pages 同款（不含分享模式中继）。
+            - Android：Debug 包，仅供测试安装。
+            同一版本的后续构建会覆盖此 Release 的安装包，并同步刷新应用内更新清单。
+          files: |
+            dist-release/deltaforce-tactical-map-${{ env.VERSION }}-android-debug.apk
+            dist-release/deltaforce-tactical-map-${{ env.VERSION }}-webview2-setup.exe
+            apps/2d/public/updates.json
 
-      # 同一版本号只保留最新 build，旧的 release 与标签自动删除
-      - name: Cleanup old releases
+      # 清单要随 Pages 一起发布，客户端才能读到；回写仓库让它与 Release 长期一致。
+      # [skip ci] 避免这次提交再次触发本工作流造成死循环，Pages 随后显式重跑。
+      - name: Commit update manifest
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          KEEP_PREFIX: desktop-v${{ env.VERSION }}-b
-        run: node scripts/cleanup-releases.cjs
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apps/2d/public/updates.json
+          if git diff --cached --quiet; then
+            echo 'update manifest unchanged'
+          else
+            git commit -m "chore(updates): 刷新 v${{ env.VERSION }} 应用内更新清单 [skip ci]"
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main

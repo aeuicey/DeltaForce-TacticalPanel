@@ -1,13 +1,17 @@
 # Docker 构建上下文忽略文件（上下文为项目根目录）
-node_modules
-dist
-release
-release-optimized
-out
-android
+# 上游自 v0.2.1 起改为 monorepo，依赖/产物分散在 apps/*，故一律用 **/ 递归匹配
+**/node_modules
+**/dist
+**/dist-pages
+**/release
+**/release-optimized
+**/out
+**/android
+**/src-tauri/target
+**/.tools
 JDK21
 JDK*
-demo
+**/demo
 map_source
 .git
 .gitignore

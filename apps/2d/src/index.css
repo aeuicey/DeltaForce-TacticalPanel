@@ -1,0 +1,4 @@
+@import '../../../packages/ui/styles/tactical.css';
+/* fork 独占样式（分享 / 局域网协作 / 开屏视频 / 手势说明 / 竖屏提示 / 只读演示）。
+   放在共享样式之后，便于其中的同名选择器覆盖生效。 */
+@import './styles/fork-features.css';

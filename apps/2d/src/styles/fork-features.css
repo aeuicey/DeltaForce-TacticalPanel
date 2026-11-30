@@ -1,0 +1,762 @@
+/* fork 独占样式：网页分享 / 局域网协作 / 开屏视频 / 手势说明 / 竖屏提示 / 只读演示。
+   上游 v0.2.1 起共享样式位于 packages/ui/styles/*.css；此文件只放 fork 自己的规则，
+   在 tactical.css 之后导入，便于后续合并上游时互不覆盖。 */
+
+/* 中键拖动地图光标（覆盖绘制光标） */
+.mid-pan,
+.mid-pan * {
+  cursor: grabbing !important;
+}
+
+/* 群组锁定按钮：锁定/解锁图标右上角的小圆点角标（复用按钮配色 currentColor） */
+.edit-grouplock-trigger {
+  position: relative;
+}
+
+.edit-grouplock-trigger .edit-grouplock-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  display: block;
+  pointer-events: none;
+}
+
+/* 局域网协作模式弹窗（LanCollabModal） */
+.tb-primary.danger {
+  border-color: #e05a4e;
+  background: #e05a4e;
+  color: #fff;
+}
+
+.lan-modal .tb-body {
+  gap: 12px;
+}
+
+.lan-running {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lan-address {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gold);
+  text-align: center;
+  letter-spacing: 0.5px;
+  padding: 14px 8px;
+  border: 1px dashed var(--line-1);
+  border-radius: 4px;
+  background: rgba(255, 213, 74, 0.06);
+  user-select: all;
+}
+
+.lan-error {
+  color: #ff8a80;
+  border-color: rgba(224, 90, 78, 0.5);
+}
+
+/* Toolbar「地图协作」按钮（Android 主机端入口） */
+/* 高阶菜单（二级目录；母按钮复用 tactical-btn，与其他按钮同尺寸） */
+.toolbar .advanced-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.toolbar .advanced-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar .advanced-btn i {
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+
+.toolbar .advanced-menu-wrap.open .advanced-btn i {
+  transform: rotate(180deg);
+}
+
+.toolbar .advanced-btn.running {
+  background: rgba(255, 213, 74, 0.12);
+}
+
+.toolbar .advanced-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1300;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.toolbar .advanced-menu .map-select-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 菜单内图标统一跟随文字主题色（美术资源原色在深底上不可读），hover/激活态随文字变色 */
+.toolbar .advanced-menu svg path,
+.toolbar .advanced-submenu svg path {
+  fill: currentColor;
+}
+
+/* 「开屏视频」三级子菜单（flyout 在菜单项左侧，样式与 advanced-menu 一致） */
+.toolbar .advanced-submenu-wrap {
+  position: relative;
+}
+
+.toolbar .advanced-submenu-wrap .submenu-caret {
+  margin-left: auto;
+  font-size: 9px;
+  opacity: 0.6;
+}
+
+.toolbar .advanced-submenu {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: -4px;
+  z-index: 1300;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.toolbar .advanced-submenu .map-select-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 子菜单内「可跳过」勾选框（复用 Checkbox 组件，样式对齐 .left-panel 的 layer-item） */
+.toolbar .advanced-submenu .layer-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--tx-1);
+  white-space: nowrap;
+  transition: background 0.12s ease;
+  position: relative;
+}
+
+.toolbar .advanced-submenu .layer-item:hover {
+  background: var(--bg-hover);
+  color: #fff;
+}
+
+.toolbar .advanced-submenu .cb-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toolbar .advanced-submenu .cb-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--line-2);
+  border-radius: 1px;
+  background: var(--bg-0);
+  color: var(--on-accent);
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.toolbar .advanced-submenu .cb-box svg {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.toolbar .advanced-submenu .layer-item:hover .cb-box {
+  border-color: var(--tx-3);
+}
+
+.toolbar .advanced-submenu .cb-box.checked {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.toolbar .advanced-submenu .cb-box.checked svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.toolbar .advanced-submenu .cb-native:focus-visible + .cb-box {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* 开屏视频覆盖层（Android 冷启动）：全屏黑底，z-index 高于一切 */
+.splash-video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-video-overlay.skippable {
+  cursor: pointer;
+}
+
+.splash-video-overlay video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* 首帧就绪后淡入（避免 WebView 默认播放占位图标闪现） */
+.splash-video-overlay video.ready {
+  opacity: 1;
+}
+
+/* 静音/取消静音按钮（右上角，中等透明；黑色背景下白图标自动带微光） */
+.splash-mute-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.splash-mute-btn svg {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+}
+
+/* 「点击即可跳过」半透明小条幅（右下角，淡入后 5 秒由组件移除） */
+.splash-skip-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  animation: splashSkipHintIn 0.3s ease-out;
+}
+
+/* 开屏视频播放失败提示（替代原生 alert，居中显示） */
+.splash-error-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 22px;
+  border-radius: 4px;
+  background: rgba(14, 17, 18, 0.92);
+  border: 1px solid var(--danger, #e0453a);
+  color: #ffb3ad;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+@keyframes splashSkipHintIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 开屏视频结束后主界面淡入 */
+.app-fade-in {
+  animation: appFadeIn 0.5s ease-out;
+}
+
+@keyframes appFadeIn {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+
+/* 演示/分享访客只读：面板可自由展开收起与滚动查看（含 details 折叠），仅修改类控件禁止操作 */
+.demo-readonly .left-panel :is(input, select),
+.demo-readonly .point-panel :is(input, select),
+.demo-readonly .left-panel button:not(.collapse-float):not(.collapse-btn),
+.demo-readonly .point-panel button:not(.collapse-float):not(.collapse-btn),
+.demo-readonly .toolbar .topbar-select,
+.demo-readonly .toolbar .seg {
+  pointer-events: none;
+}
+
+.demo-readonly .left-panel :is(input, select),
+.demo-readonly .point-panel :is(input, select),
+.demo-readonly .left-panel button:not(.collapse-float):not(.collapse-btn),
+.demo-readonly .point-panel button:not(.collapse-float):not(.collapse-btn) {
+  opacity: 0.55;
+}
+
+/* 访客端演示模式横幅（仅观看，固定顶部） */
+.lan-demo-banner {
+  position: relative;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(224, 138, 30, 0.92);
+  color: #1a1206;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+/* 协作模式横幅（可编辑，绿色） */
+.lan-demo-banner.collab {
+  background: rgba(20, 160, 90, 0.92);
+  color: #06130c;
+}
+
+/* 横幅右侧关闭按钮（横幅本体 pointer-events:none，仅按钮可点） */
+.lan-banner-close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.lan-banner-close:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* 横幅关闭后的状态光条：紧贴工具栏下方通栏 4px，缓慢闪烁（演示=橙色 / 协作=绿色） */
+.lan-banner-bar {
+  height: 4px;
+  z-index: 3000;
+  pointer-events: none;
+  animation: lanBannerBarBlink 2.4s ease-in-out infinite;
+}
+
+.lan-banner-bar.demo {
+  background: #e08a1e;
+  box-shadow: 0 0 8px rgba(224, 138, 30, 0.9);
+}
+
+.lan-banner-bar.collab {
+  background: #14a05a;
+  box-shadow: 0 0 8px rgba(20, 160, 90, 0.9);
+}
+
+@keyframes lanBannerBarBlink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* 主机端（演示模式）：地图右下角「同步视角」开关（z-index 低于左右侧栏 100，避免挡住展开的面板） */
+.lan-view-sync-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 90;
+  padding: 8px 14px;
+  border: 1px solid var(--line-1, #3a4147);
+  border-radius: 4px;
+  background: rgba(14, 17, 18, 0.92);
+  color: var(--tx-2, #b8c0c8);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.lan-view-sync-btn.on {
+  border-color: #14a05a;
+  color: #9dffc9;
+  box-shadow: 0 0 10px rgba(20, 160, 90, 0.45);
+}
+
+/* 访客端（演示模式）：右下角「视角同步中」状态标（半透明，不可点击） */
+.lan-view-sync-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 90;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(14, 17, 18, 0.6);
+  border: 1px solid rgba(20, 160, 90, 0.6);
+  color: #9dffc9;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* ---- 网页端分享模式（Toolbar 分享按钮 + ShareModal） ---- */
+.toolbar .tactical-btn.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar .tactical-btn.share-btn svg {
+  flex-shrink: 0;
+}
+
+.toolbar .tactical-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 覆盖 .toolbar .tactical-btn:hover，置灰态不反色 */
+.toolbar .tactical-btn:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--on-accent);
+}
+
+/* 分享运行中高亮（做法同高阶菜单 running 态） */
+.toolbar .tactical-btn.share-btn.running {
+  background: var(--gold);
+  color: var(--on-accent);
+}
+
+.share-modal .tb-body {
+  gap: 12px;
+}
+
+/* 分享后缀大字（做法同 .lan-address：点按全选复制） */
+.share-suffix {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold);
+  text-align: center;
+  letter-spacing: 6px;
+  padding: 12px 8px;
+  border: 1px dashed var(--line-1);
+  border-radius: 4px;
+  background: rgba(255, 213, 74, 0.06);
+  user-select: all;
+}
+
+/* 完整分享链接（小号，全选复制） */
+.share-url {
+  font-size: 11px;
+  color: var(--tx-3);
+  text-align: center;
+  word-break: break-all;
+  user-select: all;
+}
+
+.share-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+}
+
+.share-badge.host {
+  background: var(--gold);
+  color: var(--on-accent);
+}
+
+.share-badge.guest {
+  background: #389bff;
+  color: #fff;
+}
+
+.share-guest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.share-guest-item {
+  font-size: 11px;
+  color: var(--tx-2);
+  background: var(--bg-btn);
+  border: 1px solid var(--line-1);
+  border-radius: 10px;
+  padding: 2px 10px;
+}
+
+/* 访客同步信息行（渲染时计算的静态文本，不自动刷新） */
+.share-sync-line {
+  font-size: 11px;
+  color: var(--tx-3);
+  line-height: 1.6;
+}
+
+.share-expired {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ff8a80;
+  text-align: center;
+  letter-spacing: 2px;
+  padding: 16px 0 4px;
+}
+
+.edit-grouplock-trigger { position: relative; }
+
+.edit-grouplock-trigger .edit-grouplock-badge { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; display: block; pointer-events: none; }
+
+/* 移动端竖屏全屏提示（网页端，优先于其他提示） */
+.landscape-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 11, 16, 0.96);
+}
+
+.landscape-prompt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 32px;
+  max-width: 320px;
+  text-align: center;
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
+
+.landscape-prompt-icon {
+  font-size: 42px;
+  color: var(--gold);
+  transform: rotate(90deg);
+}
+
+.landscape-prompt-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tx-0);
+}
+
+.landscape-prompt-desc {
+  font-size: 13px;
+  color: var(--tx-3);
+}
+
+/* 移动端浏览器手势屏蔽（防止下拉刷新/长按选择/页面缩放干扰地图操作） */
+.platform-web.web-mobile {
+  overscroll-behavior: none;
+}
+
+.platform-web.web-mobile .leaflet-container {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 安卓手势说明弹窗（高阶菜单「快捷键说明」） */
+.gesture-help-modal {
+  max-width: 420px;
+}
+
+.gesture-help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.gesture-help-row {
+  display: grid;
+  grid-template-columns: 26px 110px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 6px;
+  border-bottom: 1px dashed var(--line-0);
+  font-size: 12px;
+}
+
+.gesture-help-row:last-of-type {
+  border-bottom: none;
+}
+
+.gesture-help-icon {
+  color: var(--gold);
+  font-size: 13px;
+  text-align: center;
+}
+
+.gesture-help-name {
+  color: var(--tx-0);
+  font-weight: 600;
+}
+
+.gesture-help-desc {
+  color: var(--tx-3);
+}
+
+/* 分享按钮状态光环：主机=绿色慢闪（分享开启中），访客=黄色慢闪（访客模式） */
+.share-btn.glow-host {
+  animation: shareGlowHost 2.6s ease-in-out infinite;
+}
+
+.share-btn.glow-guest {
+  animation: shareGlowGuest 2.6s ease-in-out infinite;
+}
+
+@keyframes shareGlowHost {
+  0%, 100% { box-shadow: 0 0 2px rgba(1, 255, 132, 0.15); }
+  50% { box-shadow: 0 0 12px rgba(1, 255, 132, 0.85), 0 0 4px rgba(1, 255, 132, 0.6); }
+}
+
+@keyframes shareGlowGuest {
+  0%, 100% { box-shadow: 0 0 2px rgba(255, 213, 74, 0.15); }
+  50% { box-shadow: 0 0 12px rgba(255, 213, 74, 0.85), 0 0 4px rgba(255, 213, 74, 0.6); }
+}
+
+/* 分享失效全屏提示（显眼居中，倒计时自动重定向首页） */
+.share-expired-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 11, 16, 0.92);
+}
+
+.share-expired-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 36px;
+  max-width: 340px;
+  text-align: center;
+  background: var(--bg-1);
+  border: 1px solid var(--danger, #e0453a);
+  border-radius: 8px;
+  box-shadow: 0 0 24px rgba(224, 69, 58, 0.35);
+}
+
+.share-expired-icon {
+  font-size: 36px;
+  color: var(--danger, #e0453a);
+}
+
+.share-expired-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tx-0);
+}
+
+.share-expired-desc {
+  font-size: 13px;
+  color: var(--tx-3);
+}
+
+/* ---- 对共享规则的 fork 覆盖（同选择器，后导入生效） ---- */
+
+.toolbar .map-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1300;
+  min-width: 100%;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  /* 列表可滚动（地图 12+ 张时超出屏幕），配套触摸滚动属性 */
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.edit-style-trigger {
+  width: 30px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #dce8ff;
+  background: rgba(14, 17, 18, 0.96);
+  border: 1px solid #3f8cff;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+.edit-delete-trigger {
+  width: 30px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #ffb3ad;
+  background: rgba(14, 17, 18, 0.96);
+  border: 1px solid var(--danger);
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+.edit-lock-trigger svg,
+.edit-unlock-trigger svg {
+  display: block;
+  height: 1em;
+  width: auto;
+}
+
