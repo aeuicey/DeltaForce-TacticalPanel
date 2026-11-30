@@ -96,6 +96,7 @@ import { propsForPlatform, stagesForPlatform, type GameDataPlatform } from './co
 import { evaluateVehicleRefreshRule } from './utils/vehicleRefreshRuntime'
 import { battleContextForStageChange, objectiveStateKey, writeStageObjectiveValue } from './utils/objectiveStates'
 import { syncRouteTeamCascade } from './utils/routeTeamCascade'
+import { appVersion, versionBadge } from './utils/versionBadge'
 import { useBeginnerDemoBridge } from './demo/useBeginnerDemoBridge'
 import { applyTacticalRoundAction, listTacticalRounds, type TacticalRoundStorage } from '../../../packages/core/src/tactical-rounds'
 import useTacticalEditing, { type TacticalEditStorage } from '@deltaforce/ui/useTacticalEditing'
@@ -4927,7 +4928,18 @@ export default function App() {
             aria-describedby="startup-notice-description"
           >
             <div className="startup-notice-kicker">DELTA FORCE TACTICAL MAP</div>
-            <h2 id="startup-notice-title">欢迎使用三角洲战术地图</h2>
+            <div className="startup-notice-heading">
+              <h2 id="startup-notice-title">欢迎使用三角洲战术地图</h2>
+              {versionBadge && (
+                <span
+                  className={`startup-version-badge is-${versionBadge.tone}`}
+                  title={`v${appVersion} · ${versionBadge.description}`}
+                  aria-label={`当前为${versionBadge.description} v${appVersion}`}
+                >
+                  {versionBadge.label}
+                </span>
+              )}
+            </div>
             <p id="startup-notice-description">
               欢迎加入项目交流群，分享战术方案、反馈问题并参与地图数据完善。
             </p>

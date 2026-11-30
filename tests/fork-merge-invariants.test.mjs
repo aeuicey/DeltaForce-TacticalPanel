@@ -117,3 +117,34 @@ test('docker build context keeps every tracked source file', () => {
     }
   }
 })
+
+test('startup dialog shows a version-derived dev badge', () => {
+  const app = read('apps/2d/src/App.tsx')
+  const badge = read('apps/2d/src/utils/versionBadge.ts')
+  const css = read('apps/2d/src/styles/fork-features.css')
+  const shared = read('packages/ui/styles/tactical.css')
+  const version = JSON.parse(read('apps/2d/package.json')).version
+
+  // 徽章必须由 package.json 派生，不能写死文案，否则发正式版后仍挂 DEV。
+  assert.match(badge, /import \{ version as appVersion \} from '\.\.\/\.\.\/package\.json'/)
+  assert.match(badge, /export const versionBadge = parseVersionBadge\(appVersion\)/)
+  assert.match(badge, /label: 'BETA'/)
+  assert.match(badge, /label: 'DEV'/)
+  assert.match(badge, /if \(!match\) return null/)
+
+  // 标题与徽章同排，且正式版（无预发布号）时不渲染。
+  assert.match(app, /import \{ appVersion, versionBadge \} from '\.\/utils\/versionBadge'/)
+  assert.match(app, /<div className="startup-notice-heading">[\s\S]{0,400}?id="startup-notice-title"[\s\S]{0,200}?\{versionBadge && \(/)
+  assert.match(app, /className=\{`startup-version-badge is-\$\{versionBadge\.tone\}`\}/)
+
+  // fork 独占样式不得写进共享层，否则每次合并上游都冲突。
+  assert.match(css, /\.startup-version-badge\.is-dev/)
+  assert.match(css, /\.startup-version-badge\.is-beta/)
+  assert.ok(!shared.includes('startup-version-badge'), 'badge styles must stay in the fork stylesheet')
+
+  // 矮屏两栏 grid 原本让 h2 跨列；包进 wrapper 后必须由 wrapper 承担。
+  assert.match(css, /\.mobile-layout \.startup-notice-with-updates \.startup-notice-heading \{\s*grid-column: 1 \/ -1;/)
+
+  // 当前分支是开发版，徽章应当实际出现。
+  assert.match(version, /-/, 'this fork ships a prerelease version')
+})

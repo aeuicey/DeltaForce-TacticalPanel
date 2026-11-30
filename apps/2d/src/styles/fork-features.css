@@ -760,3 +760,63 @@
   width: auto;
 }
 
+/* ── 启动弹窗版本徽章（fork 独占）──────────────────────────────
+   文案与配色由 package.json 的 version 派生，见 utils/versionBadge.ts：
+   开发分支 → DEV（金色），上游测试版 → BETA（荧光绿），正式版不渲染。
+   注意 --gold 在本主题里其实是荧光绿，真正的金色是 --gold-accent。 */
+.startup-notice-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.startup-notice-heading h2 {
+  flex: 0 1 auto;
+  margin: 0;
+}
+
+.startup-version-badge {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: ui-monospace, Consolas, 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .12em;
+  cursor: help;
+  user-select: none;
+}
+
+.startup-version-badge.is-dev {
+  color: var(--gold-accent);
+  background: rgba(244, 207, 103, .12);
+}
+
+.startup-version-badge.is-beta {
+  color: var(--green);
+  background: rgba(1, 255, 132, .12);
+}
+
+/* 矮屏两栏布局把 h2 列为跨列项（AppUpdateCheck.css），
+   包进 heading 后需由 wrapper 承担跨列，否则徽章会挤进左栏。 */
+@media (max-height: 430px) and (min-width: 660px) {
+  .mobile-layout .startup-notice-with-updates .startup-notice-heading {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .startup-notice-heading {
+    gap: 8px;
+  }
+
+  .startup-version-badge {
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+}
+
