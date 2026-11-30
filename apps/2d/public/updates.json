@@ -3,11 +3,15 @@
   "platforms": {
     "desktop": {
       "tag": "v0.0.2-indoor",
-      "installer": "deltaforce-tactical-map-0.0.2-indoor-webview2-setup.exe"
+      "installer": "deltaforce-tactical-map-0.0.2-indoor-webview2-setup.exe",
+      "size": 122841100,
+      "sha256": "e06c2282010e828672f0fc0beb692ec6825147ecea74eb1e72d29a981cf1ab45"
     },
     "android": {
       "tag": "v0.0.2-indoor",
-      "installer": "deltaforce-tactical-map-0.0.2-indoor-android-debug.apk"
+      "installer": "deltaforce-tactical-map-0.0.2-indoor-android-debug.apk",
+      "size": 127914190,
+      "sha256": "34eb620b6fb679bf3af63eb0be79628f67d19502860cf9706d0f2181b6c2397c"
     }
   }
 }
