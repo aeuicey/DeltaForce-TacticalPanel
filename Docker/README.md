@@ -38,5 +38,5 @@ docker compose up -d --build
 - 容器内端口为 **8781**（环境变量 `PORT` 可覆盖），compose 默认映射 `8080:8781`，按需修改。
 - 分享房间数据保存在内存中，容器重启后房间即失效；地图本地数据仍保存在浏览器 localStorage。
 - 健康检查走 `http://127.0.0.1:8781/api/share/health`。
-- 项目根目录的 `.dockerignore` 已排除 `node_modules`、`android`、`JDK21` 等无关内容，保证构建上下文最小。
-- 国内环境拉取 `node:22-alpine` 基础镜像若超时，请先配置 Docker 镜像加速器或代理。
+- 项目根目录的 `.dockerignore` 已递归排除各层 `node_modules`、`android`、`JDK21` 等无关内容，保证构建上下文最小。
+- 国内环境拉取 `node:24-alpine` 基础镜像若超时，请先配置 Docker 镜像加速器或代理。

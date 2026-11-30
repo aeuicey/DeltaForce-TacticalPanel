@@ -73,6 +73,7 @@
 3. **共享 UI 不得依赖应用层平台适配器**。`packages/ui` 无法 import `apps/2d/src/platform`，故 `Toolbar` 新增 `platformKind` 属性由宿主注入，替代原先直接读 `platform.kind`。
 4. **Pages 子路径机制换代**。上游已在浏览器边界统一用 `publicPath()` 处理绝对路径，本分支此前的构建后字符串替换脚本（`scripts/fix-pages-paths.cjs`）**已退役删除**，改由上游机制承担，并把本分支独占的 `favicon.png`、`video/intro.mp4` 登记进 Pages 资产白名单（`pages` 模式不整体复制 `public/`，漏登记会静默 404）。
 5. **Android 覆盖安装**。同 `applicationId` 下本分支 `versionCode 19` 低于上游 `20` 会触发 `INSTALL_FAILED_VERSION_DOWNGRADE`，已提升至 `21`。
+6. **Docker 构建上下文**。`.dockerignore` 为适配 monorepo 改用 `**/` 递归匹配后，原先只命中根目录取证素材的 `demo` 会连 `apps/*/src/demo/` **源码**一起排除，导致镜像构建报 `Cannot find module './demo/useBeginnerDemoBridge'`。已改回根目录锚定的 `/demo`，并加入回归断言：任何 `**/<目录>` 忽略模式都不得命中已跟踪的源码文件。
 
 **已核对无需改动的交界点**：
 
@@ -83,7 +84,7 @@
 - `apps/3d` 保持上游原样（本分支只发布 2D）；共享 hook 的新参数为可选，3D 的既有调用不受影响。
 - 桌面端资产脚本保留 `dist` 全部内容，本分支的图标与开屏视频自动包含。
 
-**回归验证**：`tsc --noEmit`、`npm run build:2d`、`npm run build:pages` 均通过；`npm run test:shared` **65 项全绿**，`npm run test:2d` **371 项测试 / 365 通过 / 0 失败**（6 项跳过为上游设计的「缺本地取证文件时跳过」）；Pages 产物核验 6699 个运行时资产齐全、全部资源带正确子路径前缀。新增 `tests/fork-merge-invariants.test.mjs`（7 项）与 `tests/update-manifest.test.mjs`（7 项），把上述功能冲突固化为回归断言，防止下次合并再次静默丢失。
+**回归验证**：`tsc --noEmit`、`npm run build:2d`、`npm run build:pages` 均通过；`npm run test:shared` **66 项全绿**，`npm run test:2d` **371 项测试 / 365 通过 / 0 失败**（6 项跳过为上游设计的「缺本地取证文件时跳过」）；Pages 产物核验 6699 个运行时资产齐全、全部资源带正确子路径前缀。新增 `tests/fork-merge-invariants.test.mjs`（8 项）与 `tests/update-manifest.test.mjs`（7 项），把上述功能冲突固化为回归断言，防止下次合并再次静默丢失。
 
 <details>
 <summary>更早的合并记录（点击展开）</summary>

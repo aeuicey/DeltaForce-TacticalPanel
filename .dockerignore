@@ -11,7 +11,8 @@
 **/.tools
 JDK21
 JDK*
-**/demo
+# 根目录取证素材目录；不可写成 **/demo —— 那会连 apps/*/src/demo 源码一起排除
+/demo
 map_source
 .git
 .gitignore

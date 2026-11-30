@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
@@ -88,4 +89,31 @@ test('fork-only styles stay in a separate sheet so upstream merges do not confli
     assert.ok(css.includes(selector), `fork stylesheet must keep ${selector}`)
   }
   assert.equal((css.match(/\{/g) ?? []).length, (css.match(/\}/g) ?? []).length)
+})
+
+test('docker build context keeps every tracked source file', () => {
+  // .dockerignore 的递归模式（**/name）会连源码目录一起排除。
+  // 上游把 demo/ 取证素材放在根目录，而 apps/*/src/demo 是源码，两者同名。
+  const patterns = read('.dockerignore')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#') && !line.startsWith('!'))
+
+  const recursiveDirs = patterns
+    .filter((line) => line.startsWith('**/') && !line.slice(3).includes('/'))
+    .map((line) => line.slice(3))
+  assert.ok(recursiveDirs.length > 0, 'expected recursive build-artifact patterns')
+
+  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/)
+    .filter(Boolean)
+  const sourceFiles = tracked.filter((file) => /^(apps\/[^/]+|packages\/[^/]+)\/src\//.test(file))
+  assert.ok(sourceFiles.length > 100, 'expected the monorepo source tree')
+
+  for (const file of sourceFiles) {
+    const segments = file.split('/').slice(0, -1)
+    for (const dir of recursiveDirs) {
+      assert.ok(!segments.includes(dir), `.dockerignore pattern **/${dir} excludes source file ${file}`)
+    }
+  }
 })
