@@ -4,14 +4,14 @@
     "desktop": {
       "tag": "v0.0.2-indoor",
       "installer": "deltaforce-tactical-map-0.0.2-indoor-webview2-setup.exe",
-      "size": 122840613,
-      "sha256": "b233398f722286679a73ff0ac62eb643db92a82d3a86e4d94b7bcd12a5fa0d57"
+      "size": 122843853,
+      "sha256": "70acfba379881e9238df7df31599709f129b2cdd675195eaea2d3bff2ef16652"
     },
     "android": {
       "tag": "v0.0.2-indoor",
       "installer": "deltaforce-tactical-map-0.0.2-indoor-android-debug.apk",
-      "size": 127914314,
-      "sha256": "5bc7fd38f1fca697ed2fc28b7845a7692eebcc18cd8773f76cf0852268e6fdda"
+      "size": 127914318,
+      "sha256": "f40676f6b16e452d1327ed80f21b386fcf2344fbb906622dc46a7a0d621a7d22"
     }
   }
 }
